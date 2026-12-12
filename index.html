@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icone.png">
+    <link rel="apple-touch-icon" href="icone.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CalculArth - Calculateur de Moyenne</title>
@@ -306,6 +309,11 @@
         const message = `AVIS UTILISATEUR - CalculArth\n\n Élève : ${nom}\n Note : ${etoilesTxt} (${noteEtoiles}/5)\n Commentaire : ${comm}`;
         const url = `https://wa.me/${TON_NUMERO_WHATSAPP}?text=${encodeURIComponent(message)}`;
         window.open(url, "_blank");
+    }
+</script>
+<script>
+    if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js");
     }
 </script>
 </body>
