@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculArth - Calculateur de Moyenne</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playflair + Display:wght@700" rel="stylesheet">
+    <style>
+        :root {
+            --primary: linear-gradient(160deg, rgb(60, 155, 60), rgb(132, 214, 152));
+            --primary-dark: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #f59e0b;
+        }
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; padding: 15px; }
+        .container { max-width: 600px; margin: 0 auto; }
+        header {
+            background: linear-gradient(135deg, #515247, #413e22, rgb(167, 152, 152));
+            color: white; padding: 20px; border-radius: 8px;
+            text-align: center; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(37,99,235,0.2);
+            
+        }
+        header h1 { margin: 0; 
+            font-size: 1.6rem; 
+            font-family: 'Cinzel' !important;
+        }
+        header p { margin: 5px 0 0; font-size: 0.9rem; opacity: 0.9; }
+        .card {
+            background: var(--card); border-radius: 7px; padding: 16px;
+            margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;
+        }
+        .card-title { font-weight: 700; font-size: 1.05rem; color: #1e293b; }
+        .coeff-box { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--muted); }
+        .coeff-box input { width: 52px; padding: 5px; text-align: center; font-weight: bold; }
+        .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 10px; }
+        .input-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+        input[type="number"], input[type="text"], textarea {
+            width: 100%; padding: 10px; border: 1.5px solid #cbd5e1;
+            border-radius: 4px; font-size: 1rem; transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+        .btn {
+            width: 100%; padding: 15px; border: none; border-radius: 6px;
+            font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(37,99,235,0.25); }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-whatsapp { background: #22c55e; color: white; margin-top: 12px; }
+        #resultat { display: none; }
+        .score-banner {
+            text-align: center; padding: 20px; border-radius: 7px;
+            background: #eff6ff; border: 2px solid #bfdbfe; margin-bottom: 15px;
+        }
+        .moyenne-val { font-size: 2.5rem; font-weight: 800; color: var(--primary); margin: 5px 0; }
+        .mention-badge {
+            display: inline-block; padding: 6px 16px; border-radius: 10px;
+            font-weight: 700; font-size: 0.95rem;
+        }
+        .stat-row {
+            padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 0.92rem;
+        }
+        .stat-row:last-child { border-bottom: none; }
+        .prog-up { color: var(--success); font-weight: 600; }
+        .prog-down { color: var(--danger); font-weight: 600; }
+        .prog-same { color: var(--muted); }
+        .stars { display: flex; justify-content: center; gap: 8px; font-size: 2.2rem; margin: 10px 0; cursor: pointer; }
+        .star { color: #cbd5e1; transition: 0.15s; }
+        .star.active { color: var(--warning); transform: scale(1.1); }
+        .error-msg { color: var(--danger); font-size: 0.85rem; margin-top: 6px; display: none; font-weight: 600; }
+        @media print {
+            body * {visibility: hidden; }
+            #resultat, #resultat * {visibility: visible; }
+            #resultat { position:absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1> CalculArth</h1>
+        <p>Calcule ta moyenne trimestrielle et analyse ta progression</p>
+    </header>
+
+    <div class="card">
+        <div class="input-group">
+            <label for="eleveNom" style="font-weight: 700; font-size: 0.95rem; color: var(--text);">Ton nom et prénom :</label>
+            <input type="text" id="eleveNom" placeholder="Ex : Arthur SOSSO">
+        </div>
+    </div>
+
+    <div id="matieresContainer"></div>
+
+    <button class="btn btn-primary" onclick="calculerTout()"> Calculer ma moyenne</button>
+    <p id="erreurGlobale" class="error-msg" style="text-align:center;"> Vérifie que toutes tes notes sont comprises entre 0 et 20.</p>
+
+    <div id="resultat" style="margin-top: 20px;">
+        <div class="card score-banner">
+            <div id="titreBulletin" style="font-weight: 700; color: #1e3a8a;"></div>
+            <div class="moyenne-val" id="affichageMoyenne">0.00 / 20</div>
+            <div id="affichagePoints" style="color: var(--muted); font-size: 0.9rem; margin-bottom: 10px;"></div>
+            <div id="affichageMention" class="mention-badge"></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header" style="justify-content: center;"><span class="card-title"> STATISTIQUE PAR MATIERES </span></div>
+            <div id="detailsMatieres"></div>
+            <button class="btn btn-primary no-print" onclick="window.print()" style="margin-top: 15px;">
+                enregistrer mon bulletin
+            </button>
+        </div>
+        
+        <div class="card no-print" style="border: 2px solid #fde68a; background: #fffbeb;">
+            <div class="card-title" style="text-align: center;"> Ton avis compte !</div>
+            <p style="text-align: center; font-size: 0.88rem; color: var(--muted); margin: 6px 0;">
+                Cette application t'a aidé ? Donne-lui une note sur 5 étoiles :
+            </p>
+            <div class="stars" id="starContainer">
+                <span class="star" onclick="noter(1)">★</span>
+                <span class="star" onclick="noter(2)">★</span>
+                <span class="star" onclick="noter(3)">★</span>
+                <span class="star" onclick="noter(4)">★</span>
+                <span class="star" onclick="noter(5)">★</span>
+            </div>
+            <textarea id="commentaireAvis" rows="2" placeholder="Écris un petit mot sur l'application (ex : Super rapide et facile !)..."></textarea>
+            <button class="btn btn-whatsapp" onclick="envoyerWhatsApp()"> Envoyer mon avis 5★ sur WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    //change le numéro si tu comptes modifier mon code fiston
+
+    const TON_NUMERO_WHATSAPP = "22604011188";
+
+    const matieres = [
+        { id: "math", nom: "Mathématiques", coeff: 6, nbDevoirs: 2 },
+        { id: "pc", nom: "Sciences Physiques", coeff: 6, nbDevoirs: 2 },
+        { id: "franc", nom: "Français", coeff: 3, nbDevoirs: 2 },
+        { id: "svt", nom: "SVT", coeff: 2, nbDevoirs: 2 },
+        { id: "angl", nom: "Anglais", coeff: 2, nbDevoirs: 2 },
+        { id: "his", nom: "Histoire-Géographie", coeff: 2, nbDevoirs: 1 },
+        { id: "ec", nom: "Éducation Civique", coeff: 2, nbDevoirs: 1 },
+        { id: "inf", nom: "Informatique", coeff: 2, nbDevoirs: 1 },
+        { id: "philo", nom: "Philosophie", coeff: 2, nbDevoirs: 1 },
+        { id: "eps", nom: "EPS", coeff: 2, nbDevoirs: 2 }
+    ];
+
+    let noteEtoiles = 5;
+    let derniereMoyenne = 0;
+
+    // Génération automatique des 10 cartes de matières
+    const container = document.getElementById("matieresContainer");
+    matieres.forEach(m => {
+        let champsDevoirs = `
+            <div class="input-group">
+                <label>Devoir 1</label>
+                <input type="number" id="${m.id}_d1" min="0" max="20" step="0.25" placeholder="/20">
+            </div>`;
+        if (m.nbDevoirs === 2) {
+            champsDevoirs += `
+            <div class="input-group">
+                <label>Devoir 2</label>
+                <input type="number" id="${m.id}_d2" min="0" max="20" step="0.25" placeholder="/20">
+            </div>`;
+        }
+        champsDevoirs += `
+            <div class="input-group">
+                <label>Composition</label>
+                <input type="number" id="${m.id}_comp" min="0" max="20" step="0.25" placeholder="/20">
+            </div>`;
+
+        container.innerHTML += `
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-title">${m.nom}</span>
+                    <div class="coeff-box">
+                        <span>Coeff :</span>
+                        <input type="number" id="${m.id}_coeff" value="${m.coeff}" min="1" max="10">
+                    </div>
+                </div>
+                <div class="inputs-grid">${champsDevoirs}</div>
+            </div>`;
+    });
+
+    function calculerTout() {
+        const nom = document.getElementById("eleveNom").value.trim() || "Élève";
+        let totalPoints = 0;
+        let totalCoeffs = 0;
+        let htmlDetails = "";
+        let erreur = false;
+
+        matieres.forEach(m => {
+            const d1 = parseFloat(document.getElementById(`${m.id}_d1`).value) || 0;
+            const d2 = m.nbDevoirs === 2 ? (parseFloat(document.getElementById(`${m.id}_d2`).value) || 0) : 0;
+            const comp = parseFloat(document.getElementById(`${m.id}_comp`).value) || 0;
+            const coeff = parseFloat(document.getElementById(`${m.id}_coeff`).value) || 0;
+
+            if (d1 < 0 || d1 > 20 || d2 < 0 || d2 > 20 || comp < 0 || comp > 20) {
+                erreur = true;
+            }
+
+            const moyDevoir = m.nbDevoirs === 2 ? (d1 + d2) / 2 : d1;
+            const moyTrim = (moyDevoir * 0.4) + (comp * 0.6);
+            const points = moyTrim * coeff;
+
+            totalPoints += points;
+            totalCoeffs += coeff;
+
+            let progText = `<span class="prog-same">Niveau stable (${moyDevoir.toFixed(2)} → ${comp.toFixed(2)})</span>`;
+            if (comp > moyDevoir) {
+                progText = `<span class="prog-up">▲ Progrès : ${moyDevoir.toFixed(2)} aux devoirs → ${comp.toFixed(2)} en compo</span>`;
+            } else if (moyDevoir > comp) {
+                progText = `<span class="prog-down">▼ Chute : ${moyDevoir.toFixed(2)} aux devoirs → ${comp.toFixed(2)} en compo</span>`;
+            }
+
+            htmlDetails += `
+            <div class="stat-row">
+                <div style="display:flex; justify-content:space-between; font-weight:700;">
+                    <span>${m.nom} (Coeff ${coeff})</span>
+                    <span>${moyTrim.toFixed(2)} / 20</span>
+                </div>
+                <div style="font-size:0.82rem; margin-top:3px;">
+                    ${progText} | Pondéré : <b>${points.toFixed(2)}</b>
+                </div>
+            </div>`;
+        });
+
+        const errEl = document.getElementById("erreurGlobale");
+        if (erreur) {
+            errEl.style.display = "block";
+            return;
+        }
+        errEl.style.display = "none";
+
+        const moyGenerale = totalCoeffs > 0 ? totalPoints / totalCoeffs : 0;
+        derniereMoyenne = moyGenerale.toFixed(2);
+
+        let mention = "Insuffisante";
+        let bgBadge = "#fee2e2";
+        let colBadge = "#dc2626";
+        if (moyGenerale === 20) {
+            mention = "Honorable";
+            bgBadge = "#dcfce7";
+            colBadge = "#15803d";
+        } else if (moyGenerale >= 18) {
+            mention = "Excellente";
+            bgBadge = "#dcfce7";
+            colBadge = "#15803d";
+        } else if (moyGenerale >= 16) {
+            mention = "Très bien";
+            bgBadge = "#dcfce7";
+            colBadge = "#15803d";
+        } else if (moyGenerale >= 14) {
+            mention = "Bien";
+            bgBadge = "#dbeafe";
+            colBadge = "#1d4ed8";
+        } else if (moyGenerale >= 12) {
+            mention = "Assez bien";
+            bgBadge = "#e0f2fe";
+            colBadge = "#0369a1";
+        } else if (moyGenerale >= 10) {
+            mention = "Passable";
+            bgBadge = "#fef3c7";
+            colBadge = "#b45309";
+        }
+
+        document.getElementById("titreBulletin").innerText = "BULLETIN TRIMESTRIEL DE " + nom.toUpperCase();
+        document.getElementById("affichageMoyenne").innerText = derniereMoyenne + " / 20";
+        document.getElementById("affichagePoints").innerText = `Total des points : ${totalPoints.toFixed(2)} / ${totalCoeffs * 20}`;
+
+        const badge = document.getElementById("affichageMention");
+        badge.innerText = "Mention : " + mention;
+        badge.style.color = colBadge;
+
+        document.getElementById("detailsMatieres").innerHTML = htmlDetails;
+        document.getElementById("resultat").style.display = "block";
+        noter(5);
+        document.getElementById("resultat").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function noter(n) {
+        noteEtoiles = n;
+        const stars = document.querySelectorAll(".star");
+        stars.forEach((s, index) => {
+            s.classList.toggle("active", index < n);
+        });
+    }
+
+    function envoyerWhatsApp() {
+        const nom = document.getElementById("eleveNom").value.trim() || "Un élève";
+        const comm = document.getElementById("commentaireAvis").value.trim() || "Application très utile et rapide !";
+        const etoilesTxt = "★".repeat(noteEtoiles);
+        const message = `AVIS UTILISATEUR - CalculArth\n\n Élève : ${nom}\n Note : ${etoilesTxt} (${noteEtoiles}/5)\n Commentaire : ${comm}`;
+        const url = `https://wa.me/${TON_NUMERO_WHATSAPP}?text=${encodeURIComponent(message)}`;
+        window.open(url, "_blank");
+    }
+</script>
+</body>
+</html>
